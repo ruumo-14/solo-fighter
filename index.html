@@ -136,7 +136,7 @@ const SK_BASE=[
  {key:"execution",name:"追撃",apply:(p,r)=>{p.killHeal+=r*.7}},
  {key:"agility",name:"身軽",apply:(p,r)=>{p.dashCooldownReduction=Math.min(.5,(p.dashCooldownReduction||0)+r*.8)}} ,
  {key:"jumpleap",name:"多段ジャンプ",epicOnly:true,apply:(p,r)=>{p.maxJumps=Math.min(7,p.maxJumps+1)}},
- {key:"highjump",name:"跳躍強化",apply:(p,r)=>{p.jumpPower=Math.min(1.65,p.jumpPower+r*.9)}},
+ {key:"highjump",name:"跳躍強化",maxLevel:3,apply:(p,r)=>{p.jumpPower=Math.min(1.65,p.jumpPower+r*.9)}},
  {key:"dashpower",name:"疾風移動",apply:(p,r)=>{p.dashSpeed+=r*900;p.dashDuration=Math.min(.32,p.dashDuration+r*.22)}},
  {key:"mpflow",name:"魔力循環",apply:(p,r)=>{p.mpRegen+=r*12}},
  {key:"maxmp",name:"魔力容量",apply:(p,r)=>{let a=p.maxMp*r;p.maxMp+=a;p.mp=Math.min(p.maxMp,p.mp+a)}},
@@ -153,9 +153,9 @@ const SK_BASE=[
  {key:"thorns",name:"反撃の構え",apply:(p,r)=>{p.thorns+=r*1.5}},
  {key:"storm",name:"雷霆",epicOnly:true,apply:(p,r)=>{p.stormDamage+=p.atk*r*2.2;p.stormTimer=Math.min(p.stormTimer,3.2)}},
  {key:"phoenix",name:"不死鳥の加護",epicOnly:true,maxLevel:1,apply:(p,r)=>{p.phoenix=true}},
- {key:"berserk",name:"狂戦士",epicOnly:true,apply:(p,r)=>{p.berserk=Math.min(.9,p.berserk+r*1.8)}},
+ {key:"berserk",name:"狂戦士",epicOnly:true,maxLevel:2,apply:(p,r)=>{p.berserk=Math.min(.9,p.berserk+r*1.8)}},
  {key:"gravity",name:"重力斬",epicOnly:true,apply:(p,r)=>{p.waveSpeed+=r*700;p.specialDamage+=r*.8}},
- {key:"overdrive",name:"限界加速",epicOnly:true,apply:(p,r)=>{p.attackSpeed=Math.min(.7,p.attackSpeed+r*1.1);p.dashCooldownReduction=Math.min(.6,(p.dashCooldownReduction||0)+r*.5)}}
+ {key:"overdrive",name:"限界加速",epicOnly:true,maxLevel:3,apply:(p,r)=>{p.attackSpeed=Math.min(.7,p.attackSpeed+r*1.1);p.dashCooldownReduction=Math.min(.6,(p.dashCooldownReduction||0)+r*.5)}}
 ];
 const SK_RARITY=[
  {name:"ノーマル",className:"Normal",rate:.68,power:.08},
@@ -195,7 +195,7 @@ function skillEffectText(sk){
   agility:"回避のクールタイムを約 "+fmt(v*.016)+"秒短縮",
   jumpleap:"空中でもう1回ジャンプできる（最大7回まで）",
   highjump:"ジャンプの踏み切り力 +"+fmt(v*.9)+"%",
-  dashpower:"回避速度 +"+fmt(v*9)+"・回避時間 +"+fmt(v*.22)+"秒",
+  dashpower:"回避速度 +"+fmt(v*9)+"・回避時間 +"+fmt(v*.0022)+"秒",
   mpflow:"MP自然回復 +"+fmt(v*.12)+" / 秒",
   maxmp:"最大MP +"+fmt(v)+"%",
   stamina:"最大スタミナ +"+fmt(v)+"%",
