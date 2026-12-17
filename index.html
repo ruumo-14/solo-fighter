@@ -123,9 +123,18 @@ function runLoop(){if(!G.loopRunning&&G.active&&!G.paused){G.loopRunning=true;re
 function startBattle(mode){if(mode==="hard"&&state.playerLv<50)return alert("ハードはプレイヤーLv.50で解放");Object.assign(G,{active:true,paused:false,ended:false,t:0,last:performance.now(),p:player(),enemies:[],shots:[],swordWaves:[],boss:null,chest:null,spawn:1,xp:0,need:8,lv:1,kills:0,reward:0,flags:{},keys:{},skills:[],mode});$("battleOverlay").classList.add("hidden");runLoop()}
 $("normalStart").onclick=()=>startBattle("normal");$("hardStart").onclick=()=>startBattle("hard");$("endlessStart").onclick=()=>startBattle("endless");
 const SK_BASE=[
- {key:"attack",name:"攻撃力強化",apply:(p,r)=>{p.atk*=1+r}},
- {key:"vitality",name:"生命力強化",apply:(p,r)=>{let add=p.max*r;p.max+=add;p.hp=Math.min(p.max,p.hp+add*.5)}},
- {key:"range",name:"攻撃範囲強化",apply:(p,r)=>{p.range*=1+r}}
+ {key:"attack",name:"剛力",apply:(p,r)=>{p.atk*=1+r}},
+ {key:"vitality",name:"生命力",apply:(p,r)=>{let add=p.max*r;p.max+=add;p.hp=Math.min(p.max,p.hp+add)}},
+ {key:"range",name:"剣圧",apply:(p,r)=>{p.range*=1+r}},
+ {key:"critical",name:"急所狙い",apply:(p,r)=>{p.critChance=Math.min(.65,p.critChance+r*.8)}},
+ {key:"vampire",name:"吸血",apply:(p,r)=>{p.lifesteal+=r*.22}},
+ {key:"swift",name:"神速",apply:(p,r)=>{p.attackSpeed=Math.min(.48,p.attackSpeed+r*.8)}},
+ {key:"breaker",name:"破砕",apply:(p,r)=>{p.finisherBonus=(p.finisherBonus||0)+r*2}},
+ {key:"guard",name:"鉄壁",apply:(p,r)=>{p.damageReduction=Math.min(.55,p.damageReduction+r*.65)}},
+ {key:"arcane",name:"魔力増幅",apply:(p,r)=>{p.specialDamage+=r*2}},
+ {key:"flame",name:"火傷の刃",apply:(p,r)=>{p.burnChance=Math.min(.8,p.burnChance+r*2)}},
+ {key:"execution",name:"追撃",apply:(p,r)=>{p.killHeal+=r*.7}},
+ {key:"agility",name:"身軽",apply:(p,r)=>{p.dashCooldownReduction=Math.min(.5,(p.dashCooldownReduction||0)+r*.8)}}
 ];
 const SK_RARITY=[
  {name:"ノーマル",className:"Normal",rate:.68,power:.08},
