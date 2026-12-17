@@ -194,26 +194,26 @@ function skillEffectText(sk){
   execution:"敵を倒すたび最大HPの "+fmt(v*.7)+"% 回復",
   agility:"回避のクールタイムを約 "+fmt(v*.016)+"秒短縮",
   jumpleap:"空中でもう1回ジャンプできる（最大7回まで）",
-  highjump:"ジャンプの高さ +"+fmt(v*.9)+"%",
-  dashpower:"回避の移動距離 +"+fmt(v*9)+"%・持続時間も延長",
-  mpflow:"MPの自然回復速度 +"+fmt(v*12)+"%",
+  highjump:"ジャンプの踏み切り力 +"+fmt(v*.9)+"%",
+  dashpower:"回避速度 +"+fmt(v*9)+"・回避時間 +"+fmt(v*.22)+"秒",
+  mpflow:"MP自然回復 +"+fmt(v*.12)+" / 秒",
   maxmp:"最大MP +"+fmt(v)+"%",
   stamina:"最大スタミナ +"+fmt(v)+"%",
-  staminaflow:"スタミナ回復速度 +"+fmt(v*30)+"%",
-  regen:"毎秒HPを "+fmt(v*2.2)+"% 回復",
+  staminaflow:"スタミナ回復 +"+fmt(v*.3)+" / 秒",
+  regen:"毎秒、最大HPの "+fmt(v*.022)+"% を回復",
   combo:"3段コンボの最後の一撃の威力 +"+fmt(v*1.8)+"%",
   wavecount:"必殺技の魔法剣が +1本（最大8本）",
   burntime:"火傷の持続時間 +"+fmt(v*12)+"秒",
   bossbane:"ボスへのダメージ +"+fmt(v*1.5)+"%",
   loot:"敵を倒したときの魔晶獲得量 +"+fmt(v*2)+"%",
   xpboost:"獲得経験値 +"+fmt(v*1.5)+"%",
-  shield:"攻撃を防ぐシールドを獲得",
+  shield:"被ダメージを防ぐシールド "+fmt(Math.max(4,G.p.max*sk.power*.35))+" を獲得",
   thorns:"受けたダメージの "+fmt(v*1.5)+"% を敵に反射",
-  storm:"一定間隔で最も近い敵に雷撃",
+  storm:"約3.2秒ごとに最も近い敵へ攻撃力の "+fmt(v*2.2)+"% の雷撃",
   phoenix:"HPが0になると1度だけ最大HPの35%で復活",
   berserk:"HPが35%以下のとき攻撃力 +"+fmt(v*1.8)+"%",
-  gravity:"必殺技の魔法剣が速くなり、威力も上昇",
-  overdrive:"攻撃速度と回避の回転率が大幅上昇"
+  gravity:"必殺技の魔法剣速度 +"+fmt(v*7)+"、威力係数 +"+fmt(v*.8),
+  overdrive:"攻撃速度 +"+fmt(v*1.1)+"%、回避クールタイム -"+fmt(v*.01)+"秒"
  };
  return effects[sk.key]||"攻撃力と最大HPが +"+fmt(v)+"%";
 }
@@ -222,7 +222,7 @@ function levelUp(n,boss=false){
  if(G.xp>=G.need){
   G.xp-=G.need;G.lv++;G.need=Math.floor(G.need*1.35);G.paused=true;
   let a=makeSkillChoices(boss);G.pick=a;
-  $("overlayContent").innerHTML="<h2>"+(boss?"ボス撃破報酬！":"レベルアップ！")+"</h2><p class='small'>スキルを1つ選択</p><div class='choices'>"+a.map((sk,i)=>"<button class='choice rarity-"+sk.className+"' data-skill='"+i+"'><strong>"+sk.rarity+"</strong><span>"+sk.name+"</span><p class='skill-effect'>"+skillEffectText(sk)+"</p><p class='small'>"+(sk.power*100).toFixed(0)+"%強化 / Lv."+( (G.skills.find(x=>x.key===sk.key)?.level||0)+1 )+"</p></button>").join("")+"</div>";
+  $("overlayContent").innerHTML="<h2>"+(boss?"ボス撃破報酬！":"レベルアップ！")+"</h2><p class='small'>スキルを1つ選択</p><div class='choices'>"+a.map((sk,i)=>"<button class='choice rarity-"+sk.className+"' data-skill='"+i+"'><strong>"+sk.rarity+"</strong><span>"+sk.name+"</span><p class='skill-effect'>"+skillEffectText(sk)+"</p><p class='small'>"+"スキルLv."+( (G.skills.find(x=>x.key===sk.key)?.level||0)+1 )+"</p></button>").join("")+"</div>";
   $("battleOverlay").classList.remove("hidden");
  }
 }
