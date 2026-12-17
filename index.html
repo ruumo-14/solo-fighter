@@ -182,16 +182,16 @@ function bossDown(){let b=G.boss;G.boss=null;G.reward+=[100,180,300][b.i];levelU
 function attack(){
  const p=G.p;if(!G.active||G.paused||p.attackCooldown>0||p.attackTimer>0)return;
  const motions=["slash","rising","falling"];p.attackMotion=motions[p.attackCombo%3];p.attackCombo++;
- p.attackDuration=p.ground?.34:.30;p.attackTimer=p.attackDuration;p.attackCooldown=.48;p.attackDir=p.face;p.attackLunge=p.attackDir*5;
- const damage=p.atk;let hits=0;
+ p.comboTimer=1.15;p.comboCount=(p.comboCount+1)%3;const finisher=p.comboCount===0;p.attackDuration=p.ground?.34:.30;p.attackTimer=p.attackDuration;p.attackCooldown=.48*(1-p.attackSpeed);p.attackDir=p.face;p.attackLunge=p.attackDir*5;
+ const critical=Math.random()<p.critChance,damage=p.atk*(finisher?1.55+(p.finisherBonus||0):1)*(critical?p.critDamage:1);let hits=0;if(critical)damageText(p.x,p.y-72,"CRITICAL!","#ffe16a");if(finisher)G.hitStop=.055;
  // 剣の振りで前方の矢を撃ち落とす
  for(const q of G.shots){if(q.life>0&&(q.x-p.x)*p.attackDir>-18&&(q.x-p.x)*p.attackDir<112&&Math.abs(q.y-(p.y+25))<82){q.life=0;damageText(q.x,q.y,"撃ち落とし！","#9fe8ff");G.hitStop=.025}}
  // 2段目の斬り上げに、前方へ伸びる魔法斬撃を追加
  if(p.attackMotion==="rising"){G.swordWaves.push({x:p.x+p.attackDir*25,y:p.y+24,dir:p.attackDir,life:.75,damage:Math.round(damage*.8),hit:[]})}
  for(const e of G.enemies){if(e.dead||Math.abs(e.x-p.x)>p.range||(e.x-p.x)*p.attackDir< -12)continue;const enemyTop=e.y-(e.t==="hover"?60:60),enemyBottom=e.y;const verticalReach=24+Math.max(0,p.range-85)*.8;const attackTop=p.y+p.h-80-verticalReach,attackBottom=p.y+p.h-5+verticalReach;if(enemyBottom<attackTop||enemyTop>attackBottom)continue;
- e.hp-=damage;interruptHoverDive(e);e.flash=.12;knockback(e,e.x>=p.x?1:-1,Math.min(10,2+damage*.16));damageText(e.x,e.y-35,damage,"#fff4c7");hits++;if(e.hp<=0)kill(e)}
+ e.hp-=damage;interruptHoverDive(e);e.flash=.16;knockback(e,e.x>=p.x?1:-1,Math.min(12,2+damage*.2));if(p.burnChance>0&&Math.random()<p.burnChance)e.burn=2.5;damageText(e.x,e.y-35,damage,critical?"#ffe16a":"#fff4c7");hits++;if(p.lifesteal>0)p.hp=Math.min(p.max,p.hp+damage*p.lifesteal);if(e.hp<=0)kill(e)}
  if(G.boss&&Math.abs(G.boss.x-p.x)<p.range+35&&(G.boss.x-p.x)*p.attackDir>=-18){G.boss.hp-=damage;G.boss.flash=.12;knockback(G.boss,G.boss.x>=p.x?1:-1,Math.min(3,damage*.025));damageText(G.boss.x,G.boss.y-65,damage,"#fff4c7");hits++;if(G.boss.hp<=0)bossDown()}
- if(hits)G.hitStop=.035;
+ if(hits)G.hitStop=Math.max(G.hitStop,finisher?.075:.035);
 }
 function update(dt){
  const p=G.p,k=G.keys;if(p.hp<=0){p.hp=0;end(false);return}G.t+=dt;p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.attackTimer=Math.max(0,p.attackTimer-dt);p.attackCooldown=Math.max(0,p.attackCooldown-dt);p.hitFlash=Math.max(0,p.hitFlash-dt);
