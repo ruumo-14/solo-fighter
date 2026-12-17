@@ -235,6 +235,7 @@ function draw(){
  const p=G.p;
  function actor(x,y,color,face,scale=1,flash=false,bodyAngle=0){X.save();X.translate(x,y);X.rotate(bodyAngle);X.scale(scale,scale);X.fillStyle="#0003";X.beginPath();X.ellipse(0,3,20,6,0,0,Math.PI*2);X.fill();X.fillStyle=flash?"#fff":color;X.strokeStyle="#302d29";X.lineWidth=3;X.fillRect(-15,-39,30,35);X.strokeRect(-15,-39,30,35);X.fillStyle="#f1d2ad";X.beginPath();X.arc(0,-47,13,0,Math.PI*2);X.fill();X.stroke();X.fillStyle="#fff";X.fillRect(face>0?2:-10,-51,7,8);X.fillStyle="#252525";X.fillRect(face>0?5:-7,-49,3,4);X.restore()}
  if(!(p.inv>0&&Math.floor(G.t*22)%2===0)){let q=p.attackTimer>0?1-p.attackTimer/p.attackDuration:0;let bodyAngle=p.attackTimer>0?(p.attackMotion==="rising"?-.13:p.attackMotion==="falling"?.15:Math.sin(q*Math.PI)*-.1)*p.attackDir:0;actor(p.x,p.y+p.h,"#6685a8",p.face,1,p.hitFlash>0,bodyAngle)}
+ if(p.dashTime>0){X.globalAlpha=.32;actor(p.x-p.dashDir*25,p.y+p.h,"#8fe7ff",p.face,1,false);X.globalAlpha=1}if(p.comboCount>0&&p.comboTimer>0){X.fillStyle="#fff2b8";X.font="bold 13px sans-serif";X.fillText("COMBO "+p.comboCount,p.x-32,p.y-68)}
  if(p.attackTimer>0){
   const progress=Math.max(0,Math.min(1,1-p.attackTimer/p.attackDuration)),swing=progress*progress*(3-2*progress),dir=p.attackDir,cx=p.x+dir*19,cy=p.y+p.h-39;
   let angle;
