@@ -193,12 +193,15 @@ function attack(){
  if(G.boss&&Math.abs(G.boss.x-p.x)<p.range+35&&(G.boss.x-p.x)*p.attackDir>=-18){G.boss.hp-=damage;G.boss.flash=.12;knockback(G.boss,G.boss.x>=p.x?1:-1,Math.min(3,damage*.025));damageText(G.boss.x,G.boss.y-65,damage,"#fff4c7");hits++;if(G.boss.hp<=0)bossDown()}
  if(hits)G.hitStop=Math.max(G.hitStop,finisher?.075:.035);
 }
+function dodge(){const p=G.p;if(!G.active||G.paused||p.dashCooldown>0||p.st<24)return;p.st-=24;p.dashDir=G.keys.left?-1:G.keys.right?1:p.face;p.dashTime=.17;p.dashCooldown=Math.max(.65,1.35-(p.dashCooldownReduction||0)*2);p.inv=Math.max(p.inv,.3);p.attackTimer=0;damageText(p.x,p.y-58,"DODGE!","#8fe7ff")}
+function specialAttack(){const p=G.p;if(!G.active||G.paused||p.mp<20||p.specialCooldown>0)return;p.mp-=20;p.specialCooldown=7;p.inv=Math.max(p.inv,.18);for(let i=0;i<3;i++)G.swordWaves.push({x:p.x+p.face*(28+i*18),y:p.y+24-i*22,dir:p.face,life:.85,damage:Math.round(p.atk*(1.65+(p.specialDamage-1))),hit:[]});G.hitStop=.06;damageText(p.x,p.y-70,"ARCANE BURST!","#9ceaff")}
 function update(dt){
  const p=G.p,k=G.keys;if(p.hp<=0){p.hp=0;end(false);return}G.t+=dt;p.cd=Math.max(0,p.cd-dt);p.inv=Math.max(0,p.inv-dt);p.attackTimer=Math.max(0,p.attackTimer-dt);p.attackCooldown=Math.max(0,p.attackCooldown-dt);p.hitFlash=Math.max(0,p.hitFlash-dt);
  p.v=0;if(k.left){p.v=-p.speed;p.face=-1}if(k.right){p.v=p.speed;p.face=1}
- p.x=Math.max(18,Math.min(W-18,p.x+p.v*dt*60+(p.knockX||0)+(p.attackLunge||0)));p.knockX=(p.knockX||0)*Math.pow(.08,dt);p.attackLunge=(p.attackLunge||0)*Math.pow(.002,dt);
+ p.comboTimer=Math.max(0,p.comboTimer-dt);if(p.comboTimer<=0)p.comboCount=0;p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.specialCooldown=Math.max(0,p.specialCooldown-dt);
+ if(p.dashTime>0){p.x+=p.dashDir*690*dt;p.dashTime=Math.max(0,p.dashTime-dt)}else p.x+=p.v*dt*60+(p.knockX||0)+(p.attackLunge||0);p.x=Math.max(18,Math.min(W-18,p.x));p.knockX=(p.knockX||0)*Math.pow(.08,dt);p.attackLunge=(p.attackLunge||0)*Math.pow(.002,dt);
  if(!p.ground){p.vy+=.55;p.y+=p.vy+(p.knockY||0);if(p.y>=F-p.h){p.y=F-p.h;p.vy=0;p.ground=true;p.jumps=0}}else p.y=F-p.h;
- p.mp=Math.min(50,p.mp+2*dt);p.st=Math.min(100,p.st+5*dt);
+ p.mp=Math.min(50,p.mp+3.5*dt);p.st=Math.min(100,p.st+10*dt);
  G.spawn-=dt;if(G.spawn<=0&&G.t<360){spawn();G.spawn=1.5}
  for(const e of G.enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);e.cd-=dt;e.contactCd=Math.max(0,(e.contactCd||0)-dt);e.wind=Math.max(0,e.wind-dt);e.knockX=(e.knockX||0)*Math.pow(.08,dt);e.x+=e.knockX;let d=p.x-e.x,dir=Math.sign(d)||-1;
  if(e.t==="skeleton"){if(Math.abs(d)>220)e.x+=dir*e.spd*.3;else if(e.cd<=0){G.shots.push({x:e.x,y:e.y-24,vx:dir*180,vy:-235,life:2.8,damage:e.atk});e.cd=2}}
