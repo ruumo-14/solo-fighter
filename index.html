@@ -153,11 +153,12 @@ function makeSkillChoices(boss=false){
   if(!owned&&rarity.name==="レジェンド"&&hasLegend)rarity=SK_RARITY[2];
   used.add(base.key);options.push({key:base.key,name:base.name,rarity:rarity.name,className:rarity.className,power:rarity.power,apply:base.apply});
  }
+ if(options.length===0)options.push({key:"limitbreak",name:"限界突破",rarity:"レア",className:"Rare",power:.12,apply:(p,r)=>{p.atk*=1+r;p.max*=1+r;p.hp=Math.min(p.max,p.hp+p.max*r)}});
  return options;
 }
 function levelUp(n,boss=false){
  G.xp+=n;
- while(G.xp>=G.need){
+ if(G.xp>=G.need){
   G.xp-=G.need;G.lv++;G.need=Math.floor(G.need*1.35);G.paused=true;
   let a=makeSkillChoices(boss);G.pick=a;
   $("overlayContent").innerHTML="<h2>"+(boss?"ボス撃破報酬！":"レベルアップ！")+"</h2><p class='small'>スキルを1つ選択</p><div class='choices'>"+a.map((sk,i)=>"<button class='choice rarity-"+sk.className+"' data-skill='"+i+"'><strong>"+sk.rarity+"</strong><span>"+sk.name+"</span><p class='small'>"+(sk.power*100).toFixed(0)+"%強化 / Lv."+( (G.skills.find(x=>x.key===sk.key)?.level||0)+1 )+"</p></button>").join("")+"</div>";
@@ -170,7 +171,7 @@ $("overlayContent").addEventListener("click",e=>{
  sk.apply(G.p,sk.power);
  let owned=G.skills.find(x=>x.key===sk.key);
  if(owned){owned.level++;}else{G.skills.push({key:sk.key,name:sk.name,rarity:sk.rarity,level:1})}
- G.pick=null;G.paused=false;$("battleOverlay").classList.add("hidden");G.last=performance.now();runLoop();
+ G.pick=null;$("battleOverlay").classList.add("hidden");if(G.xp>=G.need){levelUp(0,false)}else{G.paused=false;G.last=performance.now();runLoop()}
 });
 function spawn(){let t=["beast","goblin","skeleton","hover"][Math.floor(Math.random()*4)],right=Math.random()<.5,k=(1+(state.stage-1)*.15)*(G.mode==="hard"?1.65:1);G.enemies.push({t,x:right?W+20:-20,y:t==="hover"?240:F,hp:40*k,max:40*k,spd:1.1*(G.mode==="hard"?1.15:1),atk:6*k,cd:1+Math.random(),flash:0,knockX:0,wind:0,face:right?-1:1,diveState:"idle",diveTimer:0,diveCooldown:2.5+Math.random()*3,contactCd:0})}
 function interruptHoverDive(e){if(e.t==="hover"&&e.diveState==="dive"){e.diveState="retreat";e.wind=0;e.diveTimer=0}}
