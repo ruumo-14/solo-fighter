@@ -203,7 +203,7 @@ function update(dt){
  if(!p.ground){p.vy+=.55;p.y+=p.vy+(p.knockY||0);if(p.y>=F-p.h){p.y=F-p.h;p.vy=0;p.ground=true;p.jumps=0}}else p.y=F-p.h;
  p.mp=Math.min(50,p.mp+3.5*dt);p.st=Math.min(100,p.st+10*dt);
  G.spawn-=dt;if(G.spawn<=0&&G.t<360){spawn();G.spawn=1.5}
- for(const e of G.enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);e.cd-=dt;e.contactCd=Math.max(0,(e.contactCd||0)-dt);e.wind=Math.max(0,e.wind-dt);e.knockX=(e.knockX||0)*Math.pow(.08,dt);e.x+=e.knockX;let d=p.x-e.x,dir=Math.sign(d)||-1;
+ for(const e of G.enemies){if(e.dead)continue;e.flash=Math.max(0,e.flash-dt);if(e.burn>0){e.burn-=dt;e.burnTick=(e.burnTick||0)-dt;if(e.burnTick<=0){e.burnTick=.5;e.hp-=Math.max(2,G.p.atk*.12);damageText(e.x,e.y-48,"BURN","#ff9955");if(e.hp<=0){kill(e);continue}}}e.cd-=dt;e.contactCd=Math.max(0,(e.contactCd||0)-dt);e.wind=Math.max(0,e.wind-dt);e.knockX=(e.knockX||0)*Math.pow(.08,dt);e.x+=e.knockX;let d=p.x-e.x,dir=Math.sign(d)||-1;
  if(e.t==="skeleton"){if(Math.abs(d)>220)e.x+=dir*e.spd*.3;else if(e.cd<=0){G.shots.push({x:e.x,y:e.y-24,vx:dir*180,vy:-235,life:2.8,damage:e.atk});e.cd=2}}
  else if(e.t==="hover"){
   e.diveCooldown-=dt;
@@ -220,9 +220,9 @@ function update(dt){
  G.shots=G.shots.filter(q=>q.life>0);
  for(const w of G.swordWaves){w.x+=w.dir*330*dt;w.life-=dt;for(const e of G.enemies){if(e.dead||w.hit.includes(e))continue;if(Math.abs(e.x-w.x)<28&&Math.abs(e.y-w.y)<58){e.hp-=w.damage;interruptHoverDive(e);e.flash=.12;knockback(e,e.x>=w.x?1:-1,4);damageText(e.x,e.y-38,w.damage,"#a9eaff");w.hit.push(e);if(e.hp<=0)kill(e)}}if(G.boss&&!w.hit.includes(G.boss)&&Math.abs(G.boss.x-w.x)<55&&Math.abs(G.boss.y-w.y)<125){G.boss.hp-=w.damage;G.boss.flash=.12;damageText(G.boss.x,G.boss.y-65,w.damage,"#a9eaff");w.hit.push(G.boss);if(G.boss.hp<=0)bossDown()}}
  G.swordWaves=G.swordWaves.filter(w=>w.life>0);
- if(G.boss){let b=G.boss;b.flash=Math.max(0,(b.flash||0)-dt);b.knockX=(b.knockX||0)*Math.pow(.08,dt);b.x+=b.knockX;b.cd-=dt;let d=p.x-b.x;if(Math.abs(d)>100)b.x+=Math.sign(d)*.7;if(b.cd<=0){hit(14*(G.mode==="hard"?1.5:1),b.x);b.cd=1.8}b.limit-=dt;if(b.limit<=0){end(false);return}}
+ if(G.boss){let b=G.boss;b.flash=Math.max(0,(b.flash||0)-dt);b.knockX=(b.knockX||0)*Math.pow(.08,dt);b.x+=b.knockX;let d=p.x-b.x,dir=Math.sign(d)||-1;if(b.state==="idle"){if(Math.abs(d)>105)b.x+=dir*(.55+b.i*.12)*60*dt;b.cd-=dt;if(b.cd<=0){b.state="windup";b.wind=.72;b.targetX=p.x;b.face=dir}}else if(b.state==="windup"){b.wind-=dt;if(b.wind<=0){b.state="recover";b.recover=.8;if(b.i===1){let dx=p.x-b.x,dy=(p.y+24)-(b.y-48),len=Math.hypot(dx,dy)||1;G.shots.push({x:b.x,y:b.y-48,vx:dx/len*300,vy:dy/len*300,life:2.5,damage:12*(G.mode==="hard"?1.5:1)})}else if(Math.abs(p.x-b.x)<145&&Math.abs(p.y-b.y)<95)hit((b.i===2?22:15)*(G.mode==="hard"?1.5:1),b.x)}}else if(b.state==="recover"){b.recover-=dt;if(b.recover<=0){b.state="idle";b.cd=1.8-Math.min(.55,state.stage*.015)}}b.limit-=dt;if(b.limit<=0){end(false);return}}
  if(G.chest&&Math.abs(G.chest.x-p.x)<38){G.chest=null;let r=Math.random();if(r<.5)p.hp=Math.min(p.max,p.hp+p.max*.3);else if(r<.8)state.gems++;else state.tickets++;save()}
- [120,240,360].forEach((t,i)=>{let key="b"+t;if(G.t>=t&&!G.flags[key]){G.flags[key]=true;let hp=[360,560,850][i]*(G.mode==="hard"?1.65:1);G.boss={i,x:W-130,y:F-100,hp,max:hp,cd:2,limit:60,flash:0,knockX:0}}});
+ [120,240,360].forEach((t,i)=>{let key="b"+t;if(G.t>=t&&!G.flags[key]){G.flags[key]=true;let hp=[360,560,850][i]*(1+(state.stage-1)*.12)*(G.mode==="hard"?1.65:1);G.boss={i,x:W-130,y:F-100,hp,max:hp,cd:1.5,limit:60,flash:0,knockX:0,state:"idle",wind:0,recover:0}}});
  G.damageTexts=G.damageTexts.filter(d=>{d.y-=.7;d.life-=dt;return d.life>0});
  if(G.mode!=="endless"&&G.t>=420){end(false);return}
  if(G.mode!=="endless"&&G.t>=360&&!G.boss&&!G.chest&&G.flags.b360){end(true);return}
